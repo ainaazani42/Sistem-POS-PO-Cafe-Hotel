@@ -64,18 +64,27 @@ class AuthController extends Controller
 
     public function userLogin(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+        $request->validate([
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt([...$credentials, 'role' => 'pelanggan'])) {
+        $loginInput = $request->input('email');
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : (is_numeric($loginInput) ? 'nis' : 'name');
+
+        if (Auth::attempt([$field => $loginInput, 'password' => $request->password, 'role' => 'pelanggan'])) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('siswa.dashboard'));
         }
 
-        return back()->withErrors(['user_login' => 'Email atau password user tidak valid.'])->withInput();
+        if ($field === 'nis' && Auth::attempt(['no_whatsapp' => $loginInput, 'password' => $request->password, 'role' => 'pelanggan'])) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('siswa.dashboard'));
+        }
+
+        return back()->withErrors(['user_login' => 'No. WhatsApp / NIS / Email atau password user tidak valid.'])->withInput();
     }
 
     public function userRegister(Request $request)
