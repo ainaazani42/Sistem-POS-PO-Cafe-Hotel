@@ -29,7 +29,6 @@
                     Lihat Menu &amp; Pre-Order
                 </a>
                 <button type="button" id="heroBtnGuest" class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm px-5 py-3.5 rounded-xl border border-slate-200 shadow-xs transition-all flex items-center justify-center gap-2.5 whitespace-nowrap">
-                    <span class="text-amber-500">⚡</span>
                     <span>Lanjutkan sebagai Tamu / Guest</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 shrink-0">Tanpa Ribet</span>
                 </button>
@@ -55,8 +54,8 @@
         <!-- Kolom Kanan: Kartu Putih Besar -->
         <div class="flex justify-center lg:justify-end">
             <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-4 sm:p-5 w-full max-w-[500px]">
-                <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-red-800">
-                    <img src="{{ asset('images/hero-croissant.jpg') }}" alt="Croissant dan Kopi Latte Kuliner Wikrama" class="w-full h-full object-cover">
+                <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
+                    <img src="{{ asset('images/hero-menu.jpg') }}" alt="Aneka Menu Wikrama Cafe Hotel: Baso Aci, Pisang Bakar, Basreng, Coffee, dan Matcha" class="w-full h-full object-cover">
                 </div>
                 <!-- Card Notifikasi Bawah Foto -->
                 <div class="mt-4 flex items-center gap-3.5 bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm">

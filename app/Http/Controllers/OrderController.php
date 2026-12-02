@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Shift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -47,7 +48,7 @@ class OrderController extends Controller
         $student = $this->studentProfile();
         $orders = $this->studentOrders($student);
         $riwayat = $orders->map(fn (Order $order): array => $this->orderSummary($order))->all();
-        $aktif = $orders->whereIn('status', ['pending', 'accepted', 'ready'])->count();
+        $aktif = $orders->whereIn('status', ['pending', 'accepted', 'preparing', 'ready'])->count();
 
         return view('siswa.pesanan', compact('student', 'riwayat', 'aktif'));
     }
@@ -56,7 +57,7 @@ class OrderController extends Controller
     {
         $student = $this->studentProfile();
         $aktif = $this->studentOrders($student)
-            ->whereIn('status', ['pending', 'accepted', 'ready'])
+            ->whereIn('status', ['pending', 'accepted', 'preparing', 'ready'])
             ->map(fn (Order $order): array => $this->orderSummary($order))
             ->values()
             ->all();
@@ -107,6 +108,7 @@ class OrderController extends Controller
 
         $order = Order::create([
             'kode_trks' => 'PO-'.strtoupper(Str::random(6)),
+            'user_id' => Auth::id(),
             'nama_pelanggan' => $request->nama_pelanggan,
             'no_whatsapp' => $request->no_whatsapp,
             'tipe_pesanan' => 'pre_order',
@@ -144,9 +146,9 @@ class OrderController extends Controller
             ->firstOrFail();
         $nomorAntrian = 'A'.str_pad((string) $order->id, 3, '0', STR_PAD_LEFT);
         $dibatalkan = $order->status === 'canceled';
-        $statusAktif = in_array($order->status, ['pending', 'accepted', 'ready'], true);
+        $statusAktif = in_array($order->status, ['pending', 'accepted', 'preparing', 'ready'], true);
         $statuses = ['pending', 'accepted', 'ready', 'completed'];
-        $currentIndex = array_search($order->status, $statuses, true);
+        $currentIndex = array_search($order->status === 'preparing' ? 'accepted' : $order->status, $statuses, true);
         $currentIndex = $currentIndex === false ? 0 : $currentIndex;
         $steps = collect([
             ['label' => 'Pesanan diterima', 'desc' => 'Pesanan masuk ke antrean.', 'status' => 'pending'],
@@ -162,30 +164,20 @@ class OrderController extends Controller
         return view('pelanggan.status', compact('order', 'nomorAntrian', 'dibatalkan', 'statusAktif', 'steps'));
     }
 
-    // Kelola PO (Admin Dashboard)
+    // Arahkan Pesanan Masuk admin ke Kitchen Display agar terpusat
     public function adminIndex()
     {
-        $orders = Order::with('orderItems.menu')->where('tipe_pesanan', 'pre_order')->latest()->get();
-        $kolom = collect(['pending' => 'Menunggu', 'accepted' => 'Diproses', 'ready' => 'Siap Diambil'])
-            ->map(fn (string $judul, string $status): array => [
-                'status' => $status,
-                'judul' => $judul,
-                'orders' => $orders->where('status', $status)->map(fn (Order $order): array => $this->adminOrderSummary($order))->values()->all(),
-            ])->values()->all();
-        $selesai = $orders->whereIn('status', ['completed', 'canceled'])
-            ->map(fn (Order $order): array => $this->orderSummary($order))
-            ->values()
-            ->all();
-        $pendingCount = $orders->where('status', 'pending')->count();
-
-        return view('admin.po.index', compact('kolom', 'selesai', 'pendingCount'));
+        return redirect()->route('kasir.kds');
     }
 
     // Ubah Status PO (Pending -> Accepted -> Ready -> Completed / Canceled)
     public function updateStatus(Request $request, $id)
     {
         $order = Order::findOrFail($id);
-        $order->status = $request->validate(['status' => ['required', 'in:pending,accepted,ready,completed,canceled']])['status'];
+        $order->status = $request->validate(['status' => ['required', 'in:pending,accepted,preparing,ready,completed,canceled']])['status'];
+        if ($order->status === 'completed' && ! $order->shift_id) {
+            $order->shift_id = Shift::active()?->id; // tiket PO masuk kas shift aktif
+        }
         $order->save();
 
         return redirect()->back()->with('success', 'Status PO berhasil diperbarui!');
@@ -207,7 +199,12 @@ class OrderController extends Controller
     private function studentOrders(array $student)
     {
         return Order::with('orderItems.menu')
-            ->when($student['wa'] !== '', fn ($query) => $query->where('no_whatsapp', $student['wa']))
+            ->where(function ($query) use ($student): void {
+                $query->where('user_id', Auth::id());
+                if ($student['wa'] !== '') {
+                    $query->orWhere('no_whatsapp', $student['wa']);
+                }
+            })
             ->where('tipe_pesanan', 'pre_order')
             ->latest()
             ->get();

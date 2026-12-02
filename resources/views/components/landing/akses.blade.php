@@ -41,7 +41,7 @@
             <form id="form-login" data-panel="login" action="{{ route('user.login.store') }}" method="POST" class="p-6 sm:p-8 space-y-5">
                 @csrf
                 <div>
-                    <label for="login_identifier" class="block text-xs font-bold text-slate-700 mb-2">No. WhatsApp / NIS / Username</label>
+                    <label for="login_identifier" class="block text-xs font-bold text-slate-700 mb-2">Email / NIS</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -49,7 +49,7 @@
                             </svg>
                         </div>
                         <input id="login_identifier" name="email" type="text" value="{{ old('email') }}" required
-                            placeholder="Contoh: 12108500 atau 08123456789"
+                            placeholder="Contoh: nama@gmail.com atau 12108500"
                             class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0020]/20 focus:border-[#6B0020] transition">
                     </div>
                     <p id="loginErrorId" class="hidden text-xs text-red-600 mt-1.5 font-medium"></p>
@@ -78,7 +78,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
                     <label class="flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox" id="rememberMeCheckbox" class="rounded border-slate-300 text-[#6B0020] focus:ring-[#6B0020]">
+                        <input type="checkbox" id="rememberMeCheckbox" name="remember" value="1" class="rounded border-slate-300 text-[#6B0020] focus:ring-[#6B0020]">
                         <span>Ingat saya di perangkat ini</span>
                     </label>
                     <span class="text-slate-400">Terhubung ke Database Sekolah</span>

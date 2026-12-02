@@ -123,7 +123,7 @@
                         <div>
                             <!-- Placeholder Image Menu -->
                             <div class="relative h-44 bg-slate-100">
-                                <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80" alt="{{ $menu->nama_menu }}" class="w-full h-full object-cover">
+                                <img src="{{ $menu->gambar_url ?? 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80' }}" alt="{{ $menu->nama_menu }}" class="w-full h-full object-cover">
                                 <span class="absolute top-3 left-3 bg-[#700028] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase">
                                     {{ $menu->kategori }}
                                 </span>

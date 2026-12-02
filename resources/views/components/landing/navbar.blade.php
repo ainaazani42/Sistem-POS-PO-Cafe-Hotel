@@ -6,12 +6,7 @@
 <header id="mainNavbar" class="bg-white sticky top-0 z-50 border-b border-slate-100 transition-all duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-[72px] flex items-center justify-between gap-4">
         <a href="#beranda" class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 shrink-0 bg-[#6B0020] text-white rounded-xl flex items-center justify-center shadow-sm">
-                <!-- Fork & Knife crossed icon matching screenshot -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <path d="M18 2v8a3 3 0 0 1-3 3h-1m0 0v9m0-9H8m6 0a3 3 0 0 1-3-3V2M6 2v7a3 3 0 0 0 3 3m-3-10h6M6 21v-9"/>
-                </svg>
-            </div>
+            <img src="{{ asset('images/logo-wikrama.png') }}" alt="Logo SMK Wikrama Bogor" class="w-10 h-10 shrink-0 rounded-xl object-contain bg-white">
             <div class="min-w-0">
                 <span class="block font-bold text-sm sm:text-base leading-tight text-slate-900 tracking-tight">Wikrama Cafe Hotel</span>
                 <p class="text-[11px] sm:text-xs text-slate-500 leading-none mt-1">Perhotelan SMK Wikrama Bogor</p>

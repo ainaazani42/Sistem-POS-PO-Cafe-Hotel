@@ -29,7 +29,7 @@
 
     <x-landing.navbar />
     <x-landing.hero />
-    <x-landing.menu-unggulan :featured="$featured" />
+    <x-landing.menu-unggulan :menus="$menus" :featured="$featured" />
     <x-landing.alur-preorder />
     <x-landing.akses />
     <x-landing.lokasi />

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\GuruMiddleware;
+use App\Http\Middleware\TefaMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,8 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin' => AdminMiddleware::class]);
-        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('admin/*')
+        $middleware->alias(['admin' => AdminMiddleware::class, 'tefa' => TefaMiddleware::class, 'guru' => GuruMiddleware::class]);
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('admin/*', 'kasir/*')
             ? route('admin.login')
             : route('user.login'));
     })

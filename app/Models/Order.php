@@ -1,5 +1,4 @@
-  <?php
-
+<?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +21,8 @@ class Order extends Model
         'grand_total',
         'status',
         'shift_id',
+        'uang_diterima',
+        'kembalian',
     ];
 
     public function user()

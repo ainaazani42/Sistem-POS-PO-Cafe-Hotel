@@ -26,9 +26,16 @@
 
 <body class="bg-slate-50 text-slate-800 antialiased">
 
+    @php
+        $shiftAktif = \App\Models\Shift::active();
+        $adminProfil = session('admin_profil');
+        $adminNama = $adminProfil['nama'] ?? auth()->user()?->name ?? 'Admin';
+        $adminKelas = $adminProfil['kelas'] ?? $adminProfil['jabatan'] ?? '-';
+        $adminInisial = strtoupper(mb_substr(preg_replace('/\s+/', '', $adminNama), 0, 2) ?: 'AD');
+    @endphp
     <!-- Sidebar (off-canvas di tablet & mobile) -->
     <aside id="sidebar"
-        class="fixed inset-y-0 left-0 w-[260px] bg-[#1e2540] text-slate-300 flex flex-col z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        class="fixed inset-y-0 left-0 w-[260px] bg-[#232b3b] text-slate-300 flex flex-col z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300">
         <div class="px-5 pt-6 pb-5 border-b border-white/10">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -41,7 +48,7 @@
                     </span>
                     <span class="min-w-0">
                         <span class="block font-extrabold text-white leading-tight truncate">Wikrama Cafe Hotel</span>
-                        <span class="block text-[11px] text-slate-400">Panel Admin • Perhotelan</span>
+                        <span class="block text-[11px] text-slate-400">Perhotelan</span>
                     </span>
                 </div>
                 <button type="button" data-close-sidebar aria-label="Tutup menu"
@@ -51,37 +58,76 @@
                     </svg>
                 </button>
             </div>
-            <div class="mt-5 flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
-                <span
-                    class="w-10 h-10 shrink-0 rounded-full bg-orange-500 text-white text-sm font-bold flex items-center justify-center">SD</span>
-                <span class="min-w-0">
-                    <span class="block text-sm font-bold text-white truncate">Supervisor Dapur</span>
-                    <span class="block text-[11px] text-slate-400 truncate">Admin Wikrama Hotel Hub</span>
+            <div class="mt-4 flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                <span class="w-9 h-9 shrink-0 rounded-full bg-[#700028] text-white text-xs font-extrabold flex items-center justify-center">{{ $adminInisial }}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-bold text-white truncate">{{ $adminNama }}</span>
+                    <span class="block text-[10px] text-slate-400 truncate">Kelas: {{ $adminKelas }}</span>
+                    <span class="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-400">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $shiftAktif ? 'bg-emerald-400' : 'bg-slate-500' }}"></span>
+                        {{ $shiftAktif ? (\App\Models\Shift::LABEL[$shiftAktif->nama_shift] ?? $shiftAktif->nama_shift) : 'Belum Ada Shift' }}
+                    </span>
                 </span>
             </div>
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-1 text-sm font-semibold">
             <p class="px-3 pb-2 text-[10px] font-bold tracking-widest text-slate-500">OPERASIONAL CAFE</p>
-            <a href="{{ route('admin.menu.index') }}"
-                class="flex items-center gap-3 px-3 py-3 rounded-xl transition {{ request()->routeIs('admin.menu.index') ? 'bg-[#700028] text-white shadow-lg shadow-black/20' : 'hover:bg-white/5' }}">
-                <span class="w-5 text-center">🍽️</span> Manajemen Menu
+            <a href="{{ route('kasir.portal') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition hover:bg-white/5">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h2m4 0h4M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" />
+                </svg>
+                Kasir POS
             </a>
-            <a href="{{ route('admin.po.index') }}"
-                class="flex items-center justify-between gap-3 px-3 py-3 rounded-xl transition {{ request()->routeIs('admin.po.index') ? 'bg-[#700028] text-white shadow-lg shadow-black/20' : 'hover:bg-white/5' }}">
-                <span class="flex items-center gap-3"><span class="w-5 text-center">🔔</span> Live Order</span>
+            <a href="{{ route('pelanggan.katalog') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition hover:bg-white/5">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 3v7a2 2 0 002 2v9M10 3v7M8 3v7M18 21V3c-2 2-3 5-3 8h3" />
+                </svg>
+                Katalog & PO Siswa
+            </a>
+            <a href="{{ route('admin.menu.index') }}"
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.menu.*') ? 'bg-[#700028] text-white shadow-lg shadow-black/20' : 'hover:bg-white/5' }}">
+                <span class="flex items-center gap-3">
+                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                    Manajemen Menu
+                </span>
+                @if (request()->routeIs('admin.menu.*'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                @endif
+            </a>
+            <a href="{{ route('kasir.kds') }}"
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition hover:bg-white/5">
+                <span class="flex items-center gap-3">
+                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a6 6 0 00-6 6v4l-1.5 2h15L18 16v-4a6 6 0 00-6-6z" />
+                    </svg>
+                    Kitchen Display
+                </span>
                 @if ($pendingCount > 0)
-                    <span
-                        class="text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full">{{ $pendingCount }}</span>
+                    <span class="text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full">{{ $pendingCount }}</span>
                 @endif
             </a>
         </nav>
 
-        <div class="px-3 pb-5 border-t border-white/10 pt-4">
+        <div class="px-3 pb-4 border-t border-white/10 pt-4 space-y-2">
+            <a href="{{ route('admin.mulai') }}"
+                class="w-full flex items-center justify-center gap-2 text-xs font-bold text-slate-200 bg-white/5 hover:bg-white/10 rounded-xl py-2.5 transition">
+                Pergantian Jaga / Ganti Admin
+            </a>
+            <a href="{{ route('admin.tutup') }}"
+                class="w-full flex items-center justify-center gap-2 text-xs font-bold text-white rounded-xl py-2.5 transition {{ request()->routeIs('admin.tutup') ? 'bg-[#700028]' : 'bg-white/10 hover:bg-white/15' }}">
+                Tutup Tugas / Shift
+            </a>
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit"
-                    class="w-full flex items-center justify-center text-xs font-bold text-[#f3b8c8] bg-white/5 hover:bg-white/10 rounded-xl py-3 transition">Keluar</button>
+                    class="w-full flex items-center justify-center gap-2 text-xs font-bold text-[#f3b8c8] bg-white/5 hover:bg-white/10 rounded-xl py-2.5 transition">
+                    Keluar Akun
+                </button>
             </form>
         </div>
     </aside>

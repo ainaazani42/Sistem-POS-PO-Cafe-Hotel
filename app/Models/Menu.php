@@ -12,6 +12,7 @@ class Menu extends Model
     protected $fillable = [
         'nama_menu',
         'kategori',
+        'gambar',
         'harga',
         'is_active',
         'kuota_po',
@@ -22,5 +23,10 @@ class Menu extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function getGambarUrlAttribute(): ?string
+    {
+        return $this->gambar ? asset($this->gambar) : null;
     }
 }

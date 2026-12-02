@@ -35,7 +35,46 @@
         <x-siswa.jadwal />
         <x-siswa.filters />
 
-        <div id="menuGrid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5"></div>
+        <div id="menuGrid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
+            @foreach ($menus as $m)
+                @php
+                    $sisa = max(0, (int) $m->kuota_po - (int) $m->terjual_po);
+                    $ikon = $m->kategori === 'minuman' ? '🥤' : ($m->kategori === 'snack' ? '🍟' : '🍛');
+                @endphp
+                <article data-menu-card data-kat="{{ $m->kategori }}" data-nama="{{ strtolower($m->nama_menu) }}"
+                    class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                    <div class="relative aspect-[16/10] bg-slate-100 flex items-center justify-center overflow-hidden">
+                        @if ($m->gambar_url)
+                            <img src="{{ $m->gambar_url }}" alt="{{ $m->nama_menu }}" loading="lazy" class="w-full h-full object-cover">
+                        @else
+                            <span class="text-4xl">{{ $ikon }}</span>
+                        @endif
+                        <span class="absolute top-2.5 left-2.5 bg-[#700028] text-white text-[10px] font-bold px-2 py-0.5 rounded-lg uppercase">{{ $m->kategori }}</span>
+                        <span id="badge-stok-{{ $m->id }}" class="absolute bottom-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-md text-white {{ $sisa < 1 ? 'bg-slate-500' : 'bg-[#B84A00]' }}">
+                            {{ $sisa < 1 ? 'Habis' : 'Sisa ' . $sisa . ' Porsi' }}
+                        </span>
+                    </div>
+                    <div class="p-3.5 sm:p-4 flex flex-col flex-1">
+                        <h3 class="font-bold text-sm sm:text-base text-slate-900 leading-snug line-clamp-1">{{ $m->nama_menu }}</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Maks {{ $m->maks_per_order }} porsi / order</p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-sm sm:text-base text-[#700028]">Rp {{ number_format($m->harga, 0, ',', '.') }}</span>
+                            <button type="button"
+                                data-add="{{ $m->id }}"
+                                data-nama="{{ $m->nama_menu }}"
+                                data-harga="{{ $m->harga }}"
+                                data-sisa="{{ $sisa }}"
+                                data-stok-format="Porsi"
+                                {{ $sisa < 1 ? 'disabled' : '' }}
+                                aria-label="Tambah {{ $m->nama_menu }} ke keranjang"
+                                class="cart-add-btn w-9 h-9 rounded-xl bg-[#700028] hover:bg-[#52001d] text-white font-bold flex items-center justify-center transition active:scale-95 disabled:bg-slate-200 disabled:text-slate-400">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
 
         <div id="emptyMenu" class="hidden text-center py-16">
             <div class="text-5xl mb-3">🍽️</div>
@@ -67,6 +106,36 @@
         cards.forEach(c => c.addEventListener('click', () => pickSesi(c.dataset.sesi)));
         radios.forEach(r => r.addEventListener('change', () => pickSesi(r.value)));
         pickSesi(cards[0].dataset.sesi);
+
+        // Filter kategori & pencarian menu siswa
+        let katAktif = 'semua', kataKunci = '';
+        const menuCards = [...document.querySelectorAll('[data-menu-card]')];
+        const menuCountEl = document.getElementById('menuCount');
+        const emptyMenuEl = document.getElementById('emptyMenu');
+        function filterSiswaMenu() {
+            let tampil = 0;
+            menuCards.forEach(c => {
+                const ok = (katAktif === 'semua' || c.dataset.kat === katAktif) && c.dataset.nama.includes(kataKunci);
+                c.classList.toggle('hidden', !ok);
+                if (ok) tampil++;
+            });
+            if (menuCountEl) menuCountEl.textContent = tampil + ' menu tersedia';
+            if (emptyMenuEl) emptyMenuEl.classList.toggle('hidden', tampil > 0);
+        }
+        document.getElementById('searchInput')?.addEventListener('input', e => {
+            kataKunci = e.target.value.trim().toLowerCase();
+            filterSiswaMenu();
+        });
+        document.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+            katAktif = b.dataset.cat;
+            document.querySelectorAll('[data-cat]').forEach(x => {
+                const on = x === b;
+                ['bg-[#700028]', 'text-white', 'border-[#700028]'].forEach(k => x.classList.toggle(k, on));
+                ['bg-white', 'text-slate-700', 'border-slate-200'].forEach(k => x.classList.toggle(k, !on));
+            });
+            filterSiswaMenu();
+        }));
+        filterSiswaMenu();
 
         // Pesanan aktif (disimpan halaman status di localStorage)
         try {

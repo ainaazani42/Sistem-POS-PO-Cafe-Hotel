@@ -23,7 +23,7 @@ class AuthController extends Controller
         if (Auth::attempt([...$credentials, 'role' => 'admin'])) {
             $request->session()->regenerate();
 
-            return redirect()->route('admin.menu.index');
+            return redirect()->route('admin.portal');
         }
 
         return back()->withErrors([
@@ -54,7 +54,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('admin.menu.index')->with('success', 'Akun admin berhasil dibuat.');
+        return redirect()->route('admin.portal')->with('success', 'Akun admin berhasil dibuat.');
     }
 
     public function showUserLogin()
@@ -69,22 +69,35 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $loginInput = $request->input('email');
-        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : (is_numeric($loginInput) ? 'nis' : 'name');
+        // Login hanya menggunakan Email atau NIS
+        $loginInput = trim($request->input('email'));
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'nis';
 
-        if (Auth::attempt([$field => $loginInput, 'password' => $request->password, 'role' => 'pelanggan'])) {
+        if (Auth::attempt([$field => $loginInput, 'password' => $request->password], $request->boolean('remember'))) {
             $request->session()->regenerate();
+
+            // Arahkan sesuai role
+            if (Auth::user()->role === 'admin') {
+                return redirect()->intended(route('admin.portal'));
+            }
+
+            // Tidak ada akses login khusus kasir; masuk ke sistem kasir melalui akun Admin
+            if (Auth::user()->role === 'kasir') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors(['user_login' => 'Akses kasir hanya melalui akun Admin.'])->withInput();
+            }
+
+            if (Auth::user()->role === 'guru') {
+                return redirect()->intended(route('guru.dashboard'));
+            }
 
             return redirect()->intended(route('siswa.dashboard'));
         }
 
-        if ($field === 'nis' && Auth::attempt(['no_whatsapp' => $loginInput, 'password' => $request->password, 'role' => 'pelanggan'])) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('siswa.dashboard'));
-        }
-
-        return back()->withErrors(['user_login' => 'No. WhatsApp / NIS / Email atau password user tidak valid.'])->withInput();
+        return back()->withErrors(['user_login' => 'Email / NIS atau password tidak valid.'])->withInput();
     }
 
     public function userRegister(Request $request)
@@ -110,7 +123,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route('landing');
     }
 
     public function userLogout(Request $request)
