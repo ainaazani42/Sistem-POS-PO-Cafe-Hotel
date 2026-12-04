@@ -100,7 +100,7 @@
 
             <!-- SOP Tunai -->
             <div class="bg-[#FFF3EC] border border-orange-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
-                <p class="font-bold text-[#B84A00]">💵 SOP Pembayaran Tunai (Cash):</p>
+                <p class="font-bold text-[#B84A00]"> SOP Pembayaran Tunai (Cash):</p>
                 <p class="mt-0.5">Selesaikan pembayaran langsung secara <b>TUNAI (Cash)</b> di kasir Counter Cafe Wikrama saat serah terima hidangan.</p>
             </div>
 

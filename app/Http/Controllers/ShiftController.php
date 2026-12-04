@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-
+//buka shift dan tuutp shift kasir
 class ShiftController extends Controller
 {
     // Pintu masuk portal TEFA: isi formulir petugas dulu bila belum ada shift aktif

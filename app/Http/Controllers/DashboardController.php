@@ -7,7 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Shift;
 use Illuminate\Http\Request;
-
+//monittoring dan laporan admin guru
 class DashboardController extends Controller
 {
     // Dashboard Admin Guru: monitoring tim siswa TEFA yang sedang bertugas
@@ -30,7 +30,8 @@ class DashboardController extends Controller
         $pesananHariIni = Order::whereDate('created_at', today())->where('status', '!=', 'canceled')->get(['id', 'tipe_pesanan']);
         $menus = Menu::orderByDesc('is_active')->orderBy('nama_menu')->get();
         $menuAktif = $menus->where('is_active', true);
-
+        
+        //search
         $q = trim((string) $request->query('q'));
         $feed = Order::with(['orderItems.menu', 'user'])
             ->whereIn('status', ['pending', 'accepted', 'preparing', 'ready'])

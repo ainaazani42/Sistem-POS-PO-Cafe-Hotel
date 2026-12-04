@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
+//kasir live
 class PosController extends Controller
 {
     public function index()
@@ -31,7 +31,7 @@ class PosController extends Controller
             'nextNo' => $nextNo,
         ]);
     }
-
+      //proses pembayaran
     public function store(Request $request) // menyaring data yang ingin di kirim
     {
         $validated = $request->validate([
@@ -58,13 +58,15 @@ class PosController extends Controller
             }
             $subtotal += $menu->harga * $item['qty'];
         }
-
+        
+        //memvalidasi keranjang item
         $grandTotal = $subtotal;
 
         if ($validated['uang_diterima'] < $grandTotal) {
             return response()->json(['message' => 'Uang diterima kurang dari Grand Total.'], 422);
         }
-
+        
+        //untuk membuat order berkode
         $order = DB::transaction(function () use ($validated, $menus, $subtotal, $grandTotal, $activeShift): Order {
             $order = Order::create([
                 'kode_trks' => 'POS-'.strtoupper(Str::random(6)),

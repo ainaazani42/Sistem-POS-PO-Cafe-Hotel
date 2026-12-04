@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    //memvalidassi email dan pw khusus admin
     public function showAdminLogin()
     {
         return view('auth.admin-login');
@@ -57,11 +58,12 @@ class AuthController extends Controller
         return redirect()->route('admin.portal')->with('success', 'Akun admin berhasil dibuat.');
     }
 
+    //siswa/pelanggan
     public function showUserLogin()
     {
         return redirect()->to(route('landing').'#akses');
     }
-
+     //mengecek login
     public function userLogin(Request $request)
     {
         $request->validate([
@@ -99,7 +101,8 @@ class AuthController extends Controller
 
         return back()->withErrors(['user_login' => 'Email / NIS atau password tidak valid.'])->withInput();
     }
-
+    
+    //register siswa/pelanggan
     public function userRegister(Request $request)
     {
         $validated = $request->validate([

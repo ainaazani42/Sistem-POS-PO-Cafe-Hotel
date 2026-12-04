@@ -29,6 +29,7 @@ Route::post('/logout', [AuthController::class, 'userLogout'])->middleware('auth'
 // ------------------------------------
 Route::get('/', [OrderController::class, 'landing'])->name('landing');
 Route::get('/menu', [OrderController::class, 'menu'])->name('menu.index');
+Route::get('/menu/stok', [OrderController::class, 'menuStok'])->name('menu.stok');
 Route::middleware('auth')->group(function () {
     Route::get('/siswa', [OrderController::class, 'siswa'])->name('siswa.dashboard');
     Route::get('/siswa/pesanan', [OrderController::class, 'pesananSaya'])->name('siswa.pesanan');

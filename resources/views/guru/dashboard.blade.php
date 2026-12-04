@@ -72,6 +72,8 @@
             <div class="rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold px-4 py-3">{{ $errors->first() }}</div>
         @endif
 
+        <x-menu-stock-alert :menus="$menus" />
+
         <!-- Filter mobile -->
         <form method="GET" action="{{ route('guru.dashboard') }}" class="flex md:hidden gap-2">
             <input type="hidden" name="shift" value="{{ $pilihShift }}">
@@ -345,8 +347,12 @@
 
                 <div class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
                     @forelse ($menus as $m)
-                        @php $sisa = max(0, $m->kuota_po - $m->terjual_po); @endphp
-                        <div class="rounded-2xl border p-3.5 space-y-2.5 {{ $sisa <= 0 && $m->is_active ? 'border-red-200 bg-rose-50/60' : 'border-slate-200/80 bg-white' }}">
+                        @php
+                            $sisa = max(0, $m->kuota_po - $m->terjual_po);
+                            $batasHampirHabis = min(3, max(1, (int) floor((int) $m->kuota_po * 0.25)));
+                            $hampirHabis = $m->is_active && $sisa > 0 && $sisa <= $batasHampirHabis;
+                        @endphp
+                        <div class="rounded-2xl border p-3.5 space-y-2.5 {{ $sisa <= 0 && $m->is_active ? 'border-red-200 bg-rose-50/60' : ($hampirHabis ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200/80 bg-white') }}">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-sm font-bold text-slate-900 truncate {{ $m->is_active ? '' : 'line-through text-slate-400' }}">{{ $m->nama_menu }}</p>
@@ -378,6 +384,9 @@
                                 @elseif ($sisa <= 0)
                                     <span class="text-red-600 font-bold">Kuota Habis ({{ $m->terjual_po }}/{{ $m->kuota_po }} Porsi Terjual)</span>
                                     <span class="font-bold rounded-md bg-red-100 text-red-700 px-2 py-0.5">Sold Out</span>
+                                @elseif ($hampirHabis)
+                                    <span class="text-amber-700 font-bold">Hampir Habis: {{ $sisa }} porsi tersisa</span>
+                                    <span class="font-bold rounded-md bg-amber-100 text-amber-800 px-2 py-0.5">Menipis</span>
                                 @else
                                     <span class="text-emerald-600 font-semibold">Tersedia Hari Ini: {{ $sisa }} porsi tersisa</span>
                                     <span class="font-bold rounded-md bg-emerald-50 text-emerald-700 px-2 py-0.5">Live</span>

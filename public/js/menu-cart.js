@@ -233,14 +233,22 @@
             if (badgeEl) {
                 if (remaining <= 0) {
                     badgeEl.textContent = 'Habis';
-                    badgeEl.className = 'absolute bottom-2.5 right-2.5 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-xs bg-slate-500';
+                    badgeEl.classList.remove('bg-[#B84A00]');
+                    badgeEl.classList.add('bg-slate-500');
                 } else if (format === 'Dingin') {
                     badgeEl.textContent = 'Sedia Dingin';
-                    badgeEl.className = 'absolute bottom-2.5 right-2.5 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-xs bg-[#B84A00]';
+                    badgeEl.classList.remove('bg-slate-500');
+                    badgeEl.classList.add('bg-[#B84A00]');
                 } else {
                     badgeEl.textContent = `Sisa ${remaining} ${format}`;
-                    badgeEl.className = 'absolute bottom-2.5 right-2.5 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-xs bg-[#B84A00]';
+                    badgeEl.classList.remove('bg-slate-500');
+                    badgeEl.classList.add('bg-[#B84A00]');
                 }
+            }
+
+            const textEl = document.querySelector(`[data-sisa-text="${id}"]`);
+            if (textEl) {
+                textEl.textContent = remaining;
             }
 
             if (remaining <= 0) {
@@ -842,6 +850,54 @@
         }
     }
 
+    function initRealtimeStock() {
+        const hasStockBadges = document.querySelector('[data-add]') !== null;
+        if (!hasStockBadges) return;
+
+        async function syncStock() {
+            try {
+                const res = await fetch('/menu/stok', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                if (!res.ok) return;
+                const stokMap = await res.json();
+
+                document.querySelectorAll('[data-add]').forEach(btn => {
+                    const id = btn.getAttribute('data-add');
+                    if (Object.prototype.hasOwnProperty.call(stokMap, id)) {
+                        btn.setAttribute('data-sisa', String(stokMap[id]));
+                    }
+                });
+
+                let cartChanged = false;
+                cart = cart.filter(item => {
+                    if (!Object.prototype.hasOwnProperty.call(stokMap, item.id)) return true;
+                    const serverStock = parseInt(stokMap[item.id], 10);
+                    item.maxStock = serverStock;
+                    if (serverStock <= 0) {
+                        cartChanged = true;
+                        return false;
+                    }
+                    if (item.qty > serverStock) {
+                        item.qty = serverStock;
+                        cartChanged = true;
+                    }
+                    return true;
+                });
+
+                if (cartChanged) {
+                    saveCart();
+                    renderCartUI();
+                } else {
+                    updateStockBadges();
+                }
+            } catch (e) {}
+        }
+
+        setInterval(syncStock, 5000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncStock();
+        });
+    }
+
     // ----------------------------------------------------
     // INITIALIZATION ON DOM READY
     // ----------------------------------------------------
@@ -855,6 +911,7 @@
         initAuthSection();
         updateStockBadges();
         renderCartUI();
+        initRealtimeStock();
 
         // Check if there is an existing active order in localStorage
         try {

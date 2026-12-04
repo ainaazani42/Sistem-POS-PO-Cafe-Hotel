@@ -6,7 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Shift;
 use Illuminate\Http\Request;
-
+//kitchen display
 class KitchenController extends Controller
 {
     // Alur status pesanan di dapur
@@ -16,7 +16,8 @@ class KitchenController extends Controller
         'preparing' => 'ready',
         'ready' => 'completed',
     ];
-
+    
+    //ngambil serluruh pesanan aktif
     public function index()
     {
         $orders = Order::with(['orderItems.menu', 'user'])
@@ -40,13 +41,14 @@ class KitchenController extends Controller
 
         return view('kasir.dapur', compact('kolom', 'selesaiHariIni'));
     }
-
+    
+    //memvalidasi perpindahan status
     public function updateStatus(Request $request, Order $order)
     {
         $status = $request->validate([
             'status' => ['required', 'in:accepted,preparing,ready,completed,canceled'],
         ])['status'];
-
+     //jika cancel harus pending, jika tidak cancel harus sesuai alur
         $boleh = $status === 'canceled'
             ? $order->status === 'pending'
             : (self::ALUR[$order->status] ?? null) === $status;
@@ -66,7 +68,8 @@ class KitchenController extends Controller
 
         return back()->with('success', 'Status '.$order->kode_trks.' diperbarui.');
     }
-
+     
+    //ringkasan pesanan untuk dapur
     private function summary(Order $order): array
     {
         $info = collect([

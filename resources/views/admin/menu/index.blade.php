@@ -76,6 +76,8 @@
             <div class="rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold px-4 py-3">{{ $errors->first() }}</div>
         @endif
 
+        <x-menu-stock-alert :menus="$menus" />
+
         <!-- Baris Judul & Sync -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -210,6 +212,8 @@
                             $kat = $kategoriBadge[$menu->kategori] ?? [ucfirst($menu->kategori), 'bg-slate-100 text-slate-700 border-slate-200', '🍽️', 'bg-slate-100'];
                             $sku = 'WKR-' . strtoupper(substr($menu->kategori, 0, 2)) . '-' . str_pad((string) $menu->id, 3, '0', STR_PAD_LEFT);
                             $sisa = max(0, $menu->kuota_po - $menu->terjual_po);
+                            $batasHampirHabis = min(3, max(1, (int) floor((int) $menu->kuota_po * 0.25)));
+                            $hampirHabis = $menu->is_active && $sisa > 0 && $sisa <= $batasHampirHabis;
                         @endphp
                         <div data-row data-kat="{{ $menu->kategori }}" data-nama="{{ $menu->nama_menu }}" data-id="{{ $menu->id }}" data-harga="{{ $menu->harga }}" data-kuota="{{ $menu->kuota_po }}" data-maks="{{ $menu->maks_per_order }}" data-gambar="{{ $menu->gambar_url ?? '' }}" data-url="{{ route('admin.menu.update', $menu->id) }}"
                             class="grid grid-cols-2 md:grid-cols-[minmax(0,2.1fr)_1fr_0.85fr_0.8fr_0.95fr_auto] gap-x-3 gap-y-3 items-center px-5 py-4 {{ $menu->is_active ? '' : 'bg-slate-50/70' }}">
@@ -252,6 +256,9 @@
                                 @elseif ($sisa <= 0)
                                     <span class="inline-block text-[11px] font-bold rounded-full px-2.5 py-1 bg-red-100 text-red-700 leading-tight">Sold Out ({{ $menu->terjual_po }}/{{ $menu->kuota_po }})</span>
                                     <p class="text-[10px] font-semibold text-red-600 mt-1">Sisa: 0 Porsi</p>
+                                @elseif ($hampirHabis)
+                                    <span class="inline-block text-[11px] font-bold rounded-full px-2.5 py-1 bg-amber-100 text-amber-800 leading-tight">Hampir Habis ({{ $menu->terjual_po }}/{{ $menu->kuota_po }})</span>
+                                    <p class="text-[10px] font-semibold text-amber-700 mt-1">Tersisa {{ $sisa }} Porsi</p>
                                 @else
                                     <span class="inline-block text-[11px] font-bold rounded-full px-2.5 py-1 bg-emerald-100 text-emerald-700 leading-tight">{{ $menu->terjual_po }} Terjual</span>
                                     <p class="text-[10px] text-slate-500 mt-1">Tersisa {{ $sisa }} Porsi</p>

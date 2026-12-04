@@ -9,9 +9,10 @@ use App\Models\Shift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-
+//pelanggan siswa dan pre order
 class OrderController extends Controller
 {
+    //Tampil menu & landing:
     public function landing()
     {
         $menus = Menu::where('is_active', true)->orderByDesc('terjual_po')->get();
@@ -25,6 +26,17 @@ class OrderController extends Controller
         $menus = Menu::where('is_active', true)->get();
 
         return view('menu', compact('menus'));
+    }
+
+    public function menuStok()
+    {
+        $stok = Menu::where('is_active', true)
+            ->get(['id', 'kuota_po', 'terjual_po'])
+            ->mapWithKeys(fn (Menu $m): array => [
+                $m->id => max(0, (int) $m->kuota_po - (int) $m->terjual_po),
+            ]);
+
+        return response()->json($stok);
     }
 
     // Katalog PO untuk Pelanggan/Guest
@@ -46,7 +58,7 @@ class OrderController extends Controller
     public function pesananSaya()
     {
         $student = $this->studentProfile();
-        $orders = $this->studentOrders($student);
+        $orders = $this->studentOrders($student); 
         $riwayat = $orders->map(fn (Order $order): array => $this->orderSummary($order))->all();
         $aktif = $orders->whereIn('status', ['pending', 'accepted', 'preparing', 'ready'])->count();
 
@@ -64,7 +76,7 @@ class OrderController extends Controller
 
         return view('siswa.lacak', compact('student', 'aktif'));
     }
-
+   //search lacak tiket 
     public function track(Request $request)
     {
         $validated = $request->validate([
@@ -82,7 +94,7 @@ class OrderController extends Controller
         return redirect()->route('order.status', $order->id);
     }
 
-    // Submit PO Baru dari Pelanggan
+    // Submit PO Baru dari Pelanggan / Proses checkout PO, cek kuota
     public function storePo(Request $request)
     {
         $request->validate([
@@ -103,7 +115,7 @@ class OrderController extends Controller
             $subtotal += $menu->harga * $item['qty'];
         }
 
-        $biayaAdmin = 1000; // Biaya admin PO +1000[cite: 1, 3]
+        $biayaAdmin = 1000; // Biaya admin PO +1000
         $grandTotal = $subtotal + $biayaAdmin;
 
         $order = Order::create([
@@ -137,7 +149,7 @@ class OrderController extends Controller
         return redirect()->route('order.status', $order->id)->with('success', 'Pesanan PO berhasil dikirim!');
     }
 
-    // Halaman Struk Digital & Status Pesanan
+    // Halaman Struk Digital & Status /lacak
     public function showStatus(string $kode)
     {
         $order = Order::with('orderItems.menu')

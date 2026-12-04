@@ -26,9 +26,10 @@ class Shift extends Model
         'Pelayan / Runner',
         'Supervisor Siswa',
     ];
-
+   //hitung fisik uang
     public const PECAHAN = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
-
+     
+    //kolom yang boleh diisi secara barengan dari Shift::create()
     protected $fillable = [
         'user_id',
         'nama_shift',
@@ -44,7 +45,7 @@ class Shift extends Model
         'rincian_pecahan',
         'catatan_tutup',
     ];
-
+    //konversi tipe data ke databse
     protected function casts(): array
     {
         return [
@@ -59,7 +60,7 @@ class Shift extends Model
     {
         return $this->belongsTo(User::class);
     }
-
+     //satu shift memiliki banyak order
     public function orders()
     {
         return $this->hasMany(Order::class);
@@ -69,12 +70,12 @@ class Shift extends Model
     {
         return $this->hasMany(ShiftPetugas::class);
     }
-
+     //mengambil 1 shift terbaru yang masih dibuka
     public static function active(): ?self
     {
         return static::with('petugas', 'user')->where('status_shift', 'open')->latest('id')->first();
     }
-
+    //untuk menggabungkan label dan jam shift secara otomatis.
     public function getLabelAttribute(): string
     {
         return (self::LABEL[$this->nama_shift] ?? $this->nama_shift).' ('.(self::JAM[$this->nama_shift] ?? '-').')';
@@ -86,8 +87,10 @@ class Shift extends Model
     public function rekap(): array
     {
         $orders = $this->orders()->with('orderItems.menu')->where('status', '!=', 'canceled')->get();
+       //Pisahkan koleksi order berdasarkan tipe pesanan:
         $pos = $orders->where('tipe_pesanan', 'pos_live');
         $po = $orders->where('tipe_pesanan', 'pre_order');
+        //penghitungan total seluruh pendapatan
         $penjualan = (int) $orders->sum('grand_total');
 
         $terlaris = $orders->flatMap->orderItems
@@ -102,7 +105,7 @@ class Shift extends Model
             ->take(5)
             ->values()
             ->all();
-
+            //// Kembalikan semua data rekap dalam bentuk array terstruktur
         return [
             'jumlah_pos' => $pos->count(),
             'jumlah_po' => $po->count(),

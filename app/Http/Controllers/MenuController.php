@@ -10,7 +10,7 @@ use App\Support\XlsxWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-
+//portal admin & manajemen menu
 class MenuController extends Controller
 {
     public function portal()
@@ -21,7 +21,7 @@ class MenuController extends Controller
 
         return redirect()->route('admin.menu.index');
     }
-
+  //DATA SHIFT AKTIF
     public function showMulai()
     {
         $activeShift = Shift::active();
@@ -40,7 +40,7 @@ class MenuController extends Controller
 
         return view('admin.mulai', compact('activeShift', 'pendingCount', 'siswa', 'peran', 'jadwalMingguan'));
     }
-
+    //Mengatur profil admin/supervisor siswa yang bertugas saat itu (
     public function storeMulai(Request $request)
     {
         $activeShift = Shift::active();
@@ -161,7 +161,8 @@ class MenuController extends Controller
 
         return redirect()->route('admin.tutup')->with('success', 'Tugas shift hari ini berhasil ditutup dan direkap ke laporan Admin Guru!');
     }
-
+    
+    //Dashboard admin yang menampilkan statistik menu (aktif, nonaktif, kuota, terjual, habis),
     public function index()
     {
         if (! session('admin_profil') || ! Shift::active()) {
@@ -240,7 +241,7 @@ class MenuController extends Controller
         return XlsxWriter::download('data-menu-' . now()->format('Y-m-d') . '.xlsx', ['Data Menu' => $rows]);
     }
 
-    // buat nyimpen menur baru
+    // buat nyimpen menur baru crud menu
     public function store(Request $request)
     {
         $validated = $request->validate([
